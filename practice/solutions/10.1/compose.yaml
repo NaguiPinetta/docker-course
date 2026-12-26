@@ -1,0 +1,17 @@
+name: dk-m10-notes
+
+services:
+  api:
+    build:
+      context: .
+      labels:
+        course: docker
+    image: dockercourse/notes-api:compose
+    labels:
+      course: docker
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    env_file: notes.env
+    ports:
+      - "127.0.0.1:4510:8080"

@@ -1,0 +1,51 @@
+{
+ "_type": "https://in-toto.io/Statement/v1",
+ "predicateType": "https://slsa.dev/provenance/v1",
+ "subject": [],
+ "predicate": {
+  "buildDefinition": {
+   "buildType": "https://github.com/moby/buildkit/blob/master/docs/attestations/slsa-definitions.md",
+   "externalParameters": {
+    "configSource": {
+     "path": "Dockerfile"
+    },
+    "request": {
+     "frontend": "dockerfile.v0",
+     "locals": [
+      {
+       "name": "context"
+      },
+      {
+       "name": "dockerfile"
+      }
+     ],
+     "compatibilityVersion": 30
+    }
+   },
+   "resolvedDependencies": [
+    {
+     "uri": "pkg:docker/docker/buildkit-syft-scanner@stable-1?platform=linux%2Farm64",
+     "digest": {
+      "sha256": "a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430"
+     }
+    },
+    {
+     "uri": "pkg:docker/python@3.15-slim-trixie?platform=linux%2Farm64",
+     "digest": {
+      "sha256": "b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d"
+     }
+    }
+   ]
+  },
+  "runDetails": {
+   "builder": {
+    "id": ""
+   },
+   "metadata": {
+    "invocationId": "gnxow1d6iz60mv0pk6or9kqz4",
+    "startedOn": "2026-12-18T20:09:34.227239009Z",
+    "finishedOn": "2026-12-18T20:09:36.294741427Z"
+   }
+  }
+ }
+}

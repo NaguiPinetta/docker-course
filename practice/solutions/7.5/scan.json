@@ -1,0 +1,147 @@
+{
+ "SchemaVersion": 2,
+ "ArtifactName": "image.tar",
+ "ArtifactType": "container_image",
+ "Metadata": {
+  "OS": {
+   "Family": "debian",
+   "Name": "13.8"
+  },
+  "RepoTags": [
+   "dockercourse/notes-api:scan"
+  ]
+ },
+ "Results": [
+  {
+   "Target": "image.tar (debian 13.8)",
+   "Class": "os-pkgs",
+   "Type": "debian",
+   "Vulnerabilities": [
+    {
+     "VulnerabilityID": "CVE-2026-76642",
+     "PkgName": "bsdutils",
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "Severity": "HIGH",
+     "Title": "util-linux: util-linux: failed external mount helper still runs privileged X-mount post-hooks"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-78408",
+     "PkgName": "bsdutils",
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "Severity": "HIGH",
+     "Title": "util-linux: util-linux: nsenter --join-cgroup leaks root cgroup migration authority"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-78409",
+     "PkgName": "bsdutils",
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "Severity": "HIGH",
+     "Title": "util-linux: util-linux: X-mount.subdir detached-tree resolution can escape via intermediate symlinks"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-78410",
+     "PkgName": "bsdutils",
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "Severity": "HIGH",
+     "Title": "util-linux: util-linux: restricted bind mounts do not pin the source, allowing X-mount.owner/group/mode redirection"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-91094",
+     "PkgName": "dpkg",
+     "InstalledVersion": "1.22.22",
+     "Status": "affected",
+     "Severity": "HIGH",
+     "Title": "dpkg: dpkg: Arbitrary file modification or deletion via symlink traversal in quilt packages"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-54369",
+     "PkgName": "libacl1",
+     "InstalledVersion": "2.3.2-2+b1",
+     "Status": "affected",
+     "Severity": "HIGH",
+     "Title": "acl: Symlink traversal privilege escalation via libacl functions"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-150246",
+     "PkgName": "login.defs",
+     "InstalledVersion": "1:4.17.4-2",
+     "FixedVersion": "1:4.17.5-0+deb13u1",
+     "Status": "fixed",
+     "Severity": "HIGH",
+     "Title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-150246",
+     "PkgName": "passwd",
+     "InstalledVersion": "1:4.17.4-2",
+     "FixedVersion": "1:4.17.5-0+deb13u1",
+     "Status": "fixed",
+     "Severity": "HIGH",
+     "Title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-3184",
+     "PkgName": "bsdutils",
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "Severity": "MEDIUM",
+     "Title": "util-linux: util-linux: Access control bypass due to improper hostname canonicalization"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-102010",
+     "PkgName": "gcc-14-base",
+     "InstalledVersion": "14.2.0-19",
+     "Status": "affected",
+     "Severity": "MEDIUM",
+     "Title": "gcc-toolset-15-gcc: gcc: gcc-toolset-16: gcc: Denial of Service via use-after-free in binary heap erase_if"
+    },
+    {
+     "VulnerabilityID": "CVE-2011-3374",
+     "PkgName": "apt",
+     "InstalledVersion": "3.0.4",
+     "Status": "affected",
+     "Severity": "LOW",
+     "Title": "It was found that apt-key in apt, all versions, do not correctly valid ..."
+    }
+   ]
+  },
+  {
+   "Target": "Python",
+   "Class": "lang-pkgs",
+   "Type": "python-pkg",
+   "Vulnerabilities": [
+    {
+     "VulnerabilityID": "CVE-2025-47273",
+     "PkgName": "setuptools",
+     "InstalledVersion": "70.3.0",
+     "FixedVersion": "78.1.1",
+     "Status": "fixed",
+     "Severity": "HIGH",
+     "Title": "setuptools: Path Traversal Vulnerability in setuptools PackageIndex"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-59890",
+     "PkgName": "setuptools",
+     "InstalledVersion": "70.3.0",
+     "FixedVersion": "83.0.0",
+     "Status": "fixed",
+     "Severity": "MEDIUM",
+     "Title": "setuptools: setuptools: MANIFEST.in exclusion bypass in sdist via Unicode normalization collision (NFC/NFD)"
+    },
+    {
+     "VulnerabilityID": "GHSA-xmj3-9gf7-h52w",
+     "PkgName": "setuptools",
+     "InstalledVersion": "70.3.0",
+     "FixedVersion": "84.1.0",
+     "Status": "fixed",
+     "Severity": "LOW",
+     "Title": "setuptools: Windows path escape via namespace_packages.txt during legacy wheel installation  Description"
+    }
+   ]
+  }
+ ]
+}

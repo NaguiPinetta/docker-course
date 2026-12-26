@@ -1,0 +1,7 @@
+.narrate.lock/
+video/*.log
+video/kit-gallery/voice-test/
+video/kit-gallery/stills/
+__pycache__/
+.DS_Store
+.claude/

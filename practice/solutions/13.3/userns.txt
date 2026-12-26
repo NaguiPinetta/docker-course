@@ -1,0 +1,3 @@
+daemon-rootless: no
+container-root-maps-to-host-uid: 0
+decision: open

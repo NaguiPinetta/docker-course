@@ -1,0 +1,47 @@
+name: dk-m10-notes
+
+services:
+  api:
+    build:
+      context: .
+      labels:
+        course: docker
+    image: dockercourse/notes-api:compose
+    labels:
+      course: docker
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    env_file: notes.env
+    ports:
+      - "127.0.0.1:${NOTES_PORT:-4510}:8080"
+    volumes:
+      - notes-data:/data
+    networks:
+      - backend
+
+  db:
+    image: postgres:19-trixie
+    labels:
+      course: docker
+    restart: unless-stopped
+    env_file: db.env
+    ports:
+      - "127.0.0.1:4511:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    networks:
+      - backend
+
+volumes:
+  notes-data:
+    labels:
+      course: docker
+  db-data:
+    labels:
+      course: docker
+
+networks:
+  backend:
+    labels:
+      course: docker

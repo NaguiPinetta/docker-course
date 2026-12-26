@@ -1,0 +1,71 @@
+name: dk-m13-harden
+
+services:
+  api:
+    build:
+      context: .
+      labels:
+        course: docker
+    image: dockercourse/notes-api:harden
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      course: docker
+    env_file: notes.env
+    ports:
+      - "127.0.0.1:4540:8080"
+    volumes:
+      - notes-data:/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      start_period: 3s
+      retries: 5
+
+  db:
+    image: postgres:19-trixie
+    labels:
+      course: docker
+    env_file: db.env
+    volumes:
+      - db-data:/var/lib/postgresql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      start_period: 5s
+      retries: 10
+
+  dbclient:
+    image: postgres:19-trixie
+    profiles: [tools]
+    labels:
+      course: docker
+    env_file: db.env
+    networks:
+      - backend
+    command: ["sh", "-c", "PGPASSWORD=$$POSTGRES_PASSWORD psql -h db -U $$POSTGRES_USER -d $$POSTGRES_DB -At -c 'SELECT version()'"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  notes-data:
+    labels:
+      course: docker
+  db-data:
+    labels:
+      course: docker
+
+networks:
+  backend:
+    labels:
+      course: docker

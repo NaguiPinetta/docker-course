@@ -1,0 +1,56 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.7",
+ "version": 1,
+ "metadata": {
+  "component": {
+   "type": "container",
+   "name": "dockercourse/notes-api:sbom"
+  },
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "manufacturer": {
+      "name": "Aqua Security Software Ltd."
+     },
+     "group": "aquasecurity",
+     "name": "trivy",
+     "version": "0.77.0"
+    }
+   ]
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "name": "adduser",
+   "version": "3.152",
+   "purl": "pkg:deb/debian/adduser@3.152?arch=all&distro=debian-13.8"
+  },
+  {
+   "type": "library",
+   "name": "bash",
+   "version": "5.2.37-2+b10",
+   "purl": "pkg:deb/debian/bash@5.2.37-2%2Bb10?arch=arm64&distro=debian-13.8"
+  },
+  {
+   "type": "library",
+   "name": "libssl3t64",
+   "version": "3.5.10-1~deb13u1",
+   "purl": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1?arch=arm64&distro=debian-13.8"
+  },
+  {
+   "type": "library",
+   "name": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "purl": "pkg:deb/debian/openssl@3.5.10-1~deb13u1?arch=arm64&distro=debian-13.8"
+  },
+  {
+   "type": "library",
+   "name": "pip",
+   "version": "26.3",
+   "purl": "pkg:pypi/pip@26.3"
+  }
+ ]
+}

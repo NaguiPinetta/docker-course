@@ -1,0 +1,18 @@
+# Development settings. Compose reads this file automatically, next to compose.yaml, and merges it on top.
+# Nothing in here is needed in production, and nothing secret goes in here.
+services:
+  api:
+    build:
+      target: dev
+    image: dk-m11-devloop-api:dev
+    develop:
+      watch:
+        # Code is read at start-up: copy the changed file in, then restart the service. No new image.
+        - action: sync+restart
+          path: ./app
+          target: /srv/app
+        # The search index is built from these when the image is built: a copy would change nothing.
+        - action: rebuild
+          path: ./seed
+        - action: rebuild
+          path: ./tools

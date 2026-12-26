@@ -1,0 +1,9 @@
+services:
+  api:
+    restart: "no"
+    labels:
+      team: notes
+    ports:
+      - "127.0.0.1:4513:8080"
+    environment:
+      LOG_LEVEL: debug

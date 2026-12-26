@@ -1,0 +1,65 @@
+# Builds the course app (app/) and publishes it on GitHub Pages.
+# Lesson videos are not in git; this workflow takes them from the videos-v1 release and the site serves them (media-pages.json).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only by default; only the deploy job may publish.
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      # The checks that run Docker are tested on the author's machine before each commit; here only the app is tested.
+      - run: npm test
+        env:
+          SKIP_DOCKER: '1'
+      - run: npm run build
+        env:
+          MEDIA_URL: https://github.com/NaguiPinetta/docker-course/releases/download/videos-v1/
+      - name: Add the videos the site serves itself (app/media-pages.json), checked by SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p build/media
+          jq -r 'to_entries[] | "\(.key) \(.value)"' media-pages.json | while read -r id sha; do
+            gh release download videos-v1 -R "$GITHUB_REPOSITORY" -p "l$id.mp4" -O "build/media/l$id.mp4"
+            echo "$sha  build/media/l$id.mp4" | sha256sum -c -
+          done
+          size=$(du -sm build | cut -f1); echo "site: $size MB"; [ "$size" -lt 950 ]   # GitHub Pages allows 1 GB
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: app/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

@@ -1,0 +1,39 @@
+# Development settings (Docker course, Module 11). Compose reads this file automatically, next to compose.yaml,
+# and merges it on top. Production and CI use compose.yaml alone: docker compose -f compose.yaml ...
+# Rename "api" to your service's name in compose.yaml. Nothing secret goes in this file (use ${VARIABLE}
+# or an env file kept out of Git).
+services:
+  api:
+    # The Dockerfile's development stage: the shipped stage plus the debugger (Lesson 11.2).
+    build:
+      target: dev
+    image: dk-m11-devloop-api:dev   # Replace with your service's development image name (practice name shown).
+    develop:
+      watch:
+        # Code is read at start-up: copy the changed file in, then restart. Use plain "sync" if your
+        # program reloads itself. (Lesson 11.1)
+        - action: sync+restart
+          path: ./app
+          target: /srv/app
+        # Anything the image builds from: dependency files, the search index inputs. A copy changes nothing.
+        - action: rebuild
+          path: ./seed
+        - action: rebuild
+          path: ./tools
+        # Never sync installed dependencies (node_modules, .venv): they were built for your computer.
+    # The debugger listens inside the container on 0.0.0.0 and is published on THIS computer only. (Lesson 11.2)
+    command: ["python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "app/server.py"]
+    ports:
+      - "127.0.0.1:4521:5678"
+
+  # Tests run in their own container from the Dockerfile's "test" stage: docker compose run --rm --build test
+  # The exit code is 0 when every test passes. (Lesson 11.3)
+  test:
+    build:
+      context: .
+      target: test
+      labels:
+        course: docker
+    profiles: ["test"]
+    labels:
+      course: docker

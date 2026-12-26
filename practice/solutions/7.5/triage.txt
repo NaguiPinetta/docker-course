@@ -1,0 +1,2 @@
+high-critical: 9
+fixable: 3

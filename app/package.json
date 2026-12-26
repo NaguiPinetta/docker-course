@@ -1,0 +1,24 @@
+{
+  "name": "docker-course-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "dev": "node scripts/sync.mjs && vite dev",
+    "build": "node scripts/sync.mjs && vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@sveltejs/adapter-static": "^3.0.10",
+    "@sveltejs/kit": "^2.50.2",
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "marked": "^17.0.3",
+    "svelte": "^5.51.0",
+    "vite": "^7.3.1",
+    "yaml": "^2.9.1"
+  }
+}

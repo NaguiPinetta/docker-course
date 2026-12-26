@@ -1,0 +1,52 @@
+# Runtime hardening baseline (Docker course, Module 13). Merge it on top of the Module 10 compose.yaml:
+#   docker compose -f compose.yaml -f compose.security.yaml up -d --wait
+# or copy the keys into the services of compose.yaml. notes-api and a database shown; the rules apply to any service.
+# Measured on Docker Desktop for Mac with the practice service; measure your own service before you keep a line.
+
+services:
+  api:
+    user: "10001:10001"               # 1. The numeric user of the Dockerfile's USER line (Lesson 7.2).
+    cap_drop: [ALL]                   # 2. Start from no capabilities (Lesson 13.1). Add back only what a measured failure needs.
+    security_opt:
+      - no-new-privileges:true        # 3. A setuid program cannot raise the process's rights (Lesson 13.1).
+    read_only: true                   # 4. The root filesystem cannot be written (Lesson 13.2) ...
+    tmpfs:
+      - /tmp:size=16m                 #    ... except the scratch folders the service needs, kept in memory.
+    # The notes volume (notes-data at /data) is already in compose.yaml: it is the only other place that is writable.
+    pids_limit: 100                   # 5. Limits you measured in Lesson 3.6 stop a runaway process.
+    mem_limit: 128m
+    secrets:
+      - api_token                     # 6. Secrets are files under /run/secrets, never environment: lines (Lesson 13.4).
+
+  db:
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID, DAC_READ_SEARCH]  # The image starts as root, fixes the data folder's owner, then switches to
+    #   postgres. DAC_READ_SEARCH lets that root user read the folder postgres owns when the container starts again:
+    #   without it the first start works and every restart or recreate fails with "Permission denied".
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+      - /run/postgresql               # The server writes its socket and lock file here.
+    pids_limit: 200
+    mem_limit: 512m
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password   # The image reads the password from the file.
+    secrets:
+      - db_password                   # Remove POSTGRES_PASSWORD from db.env: keep only the user and the database name.
+
+  dbclient:                           # The optional client (profile tools) reads the same file.
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    secrets:
+      - db_password
+    command: ["sh", "-c", "PGPASSWORD=$$(cat /run/secrets/db_password) psql -h db -U $$POSTGRES_USER -d $$POSTGRES_DB -At -c 'SELECT version()'"]
+
+secrets:                              # 7. The files live outside Git: add secrets/ to .gitignore.
+  api_token:
+    file: ./secrets/api_token.txt
+  db_password:
+    file: ./secrets/db_password.txt

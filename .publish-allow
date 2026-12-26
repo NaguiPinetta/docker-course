@@ -1,0 +1,5 @@
+# Paths the publish guard allows on purpose, one glob per line.
+# Lesson 3.2 practice solution: PORT and DATA_DIR only, no secrets (checked 2026-12-18).
+practice/solutions/3.2/notes.env
+# Kit ready file for Module 10: PORT and DATA_DIR only, no secrets (checked 2026-12-19).
+course/kit/files/notes.env

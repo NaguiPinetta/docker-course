@@ -1,0 +1,100 @@
+# Build, scan and publish the container image of your service.
+# Pull requests: build and scan only. Default branch and v* tags: also push to GHCR.
+# The image that is scanned is the image that is pushed: the build job saves it, the publish job loads and pushes it.
+# Actions are pinned to a full commit SHA; the comment names the version (looked up 2026-12-22).
+name: image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+# Least privilege: every job starts with read-only access to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.meta.outputs.tags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Image name in lower case
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Tags and labels from Git
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+
+      - name: Build (not pushed yet)
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Scan, the gate (fails on HIGH or CRITICAL findings that have a fix)
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          docker save $TAGS -o image.tar
+          docker run --rm -v "$PWD":/work -w /work aquasec/trivy:0.77.0 \
+            image --input image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+
+      - name: Keep the scanned image for the publish job (not on pull requests)
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref_name == github.event.repository.default_branch || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    # The only job that may write packages. It checks out nothing, so it needs no other permission.
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push the scanned image (no rebuild; load the saved file, push the same tags)
+        env:
+          TAGS: ${{ needs.build.outputs.tags }}
+        run: |
+          docker load -i image.tar
+          for t in $TAGS; do docker push "$t"; done

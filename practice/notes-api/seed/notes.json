@@ -1,0 +1,38 @@
+{
+ "subjects": [
+  "the team",
+  "our client",
+  "the night shift",
+  "a new hire",
+  "the support desk",
+  "the on-call engineer",
+  "the product owner",
+  "the finance team",
+  "a reviewer",
+  "the warehouse"
+ ],
+ "verbs": [
+  "checks",
+  "updates",
+  "archives",
+  "reviews",
+  "ships",
+  "plans",
+  "fixes",
+  "tags",
+  "answers",
+  "exports"
+ ],
+ "objects": [
+  "the weekly report",
+  "an urgent ticket",
+  "the release notes",
+  "a broken link",
+  "the backup",
+  "the invoice batch",
+  "the onboarding guide",
+  "a customer question",
+  "the price list",
+  "the sprint board"
+ ]
+}
